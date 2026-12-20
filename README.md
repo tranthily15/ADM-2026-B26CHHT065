@@ -2,6 +2,57 @@
 
 4 bài thực hành để học viên cao học PTIT chạy offline (sau khi cài phần mềm).
 
+## Thông tin học viên
+- Họ tên: Trần Thị Ly — Mã học viên: B26CHHT065 — Lớp: M26QT03KH03
+- Học phần: INT4332 Khai phá dữ liệu nâng cao — Giảng viên: TS. Nguyễn Tất Thắng
+- Repo: https://github.com/tranthily15/ADM-2026-B26CHHT065 (một repo cho cả 4 Lab; tag `lab01`, `lab02`, `lab03`, `lab04`)
+
+## Lab 01 — Thiết lập Spark local và khảo sát dữ liệu
+
+### Phiên bản đã dùng
+| Thành phần | Giá trị |
+|---|---|
+| Hệ điều hành | Windows 11 Home Single Language (10.0.26200) |
+| CPU / RAM | AMD Ryzen 5 5500U, 6 nhân / 7,3 GB |
+| Python | 3.11.9 (môi trường ảo `.venv`) |
+| Java | Oracle JDK 17.0.12 LTS, `JAVA_HOME = C:\Program Files\Java\jdk-17` |
+| PySpark | 3.5.10 (cùng numpy 1.26.4, pandas 2.2.3, scikit-learn 1.5.2) |
+| Chế độ Spark | `local[2]` |
+
+### Lệnh cài và chạy (Windows PowerShell, tại thư mục gốc repo)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "import pyspark; print(pyspark.__version__)"
+.\.venv\Scripts\python.exe scripts\lab1_smoke.py
+.\.venv\Scripts\python.exe scripts\lab1_explore.py
+```
+Máy không có lệnh `py` nên dùng `python` (3.11.9). Cảnh báo `winutils.exe` và `NativeCodeLoader` trên Windows chỉ là WARN, job vẫn chạy bình thường; không tải `winutils.exe` từ nguồn không rõ.
+
+### Input và nguồn dữ liệu
+`data/raw/hour.csv` là dữ liệu **mô phỏng** do `scripts/generate_data.py` tạo (seed 2026, 17.544 dòng, 17 cột theo schema UCI Bike Sharing), không phải quan sát thực tế. Nguồn tham chiếu: Fanaee-T, H. (2013), Bike Sharing [Dataset], UCI Machine Learning Repository, DOI 10.24432/C5W894, CC BY 4.0. Chi tiết xem `data/PROVENANCE.md`.
+
+### Kết quả
+- Smoke test (`reports/lab1/lab1_environment_5groups.json`): `local[2]`, 10.000 bản ghi, 2 partition, 5 nhóm × 2.000.
+- Khảo sát dữ liệu (`scripts/lab1_explore.py`): 17.544 dòng × 17 cột; biến mục tiêu `cnt`; `temp` trung bình 0,4992, `hum` 0,5994, `windspeed` 0,2504, `cnt` trung bình 143,09 (độ lệch chuẩn 77,16, min 1, max 388).
+- Thay đổi cá nhân: sửa `lab1_smoke.py` từ 5 nhóm × 2.000 thành 10 nhóm × 1.000 (`reports/lab1/lab1_environment_10groups.json`), sau đó khôi phục về 5 nhóm × 2.000 (`reports/lab1/lab1_environment_restored.json`).
+- `casual` và `registered` gây rò rỉ dữ liệu vì `cnt = casual + registered`; `instant` chỉ là mã bản ghi nên không dùng làm đặc trưng.
+- Ảnh chụp màn hình trong `reports/lab1/figures/`, báo cáo PDF `reports/lab1/ADM_B26CHHT065_Lab01.pdf`.
+
+### Hạn chế
+- Dữ liệu là mô phỏng nên không suy rộng thành kết luận về hành vi người dùng thật.
+- `local[2]` chạy trên một máy với 2 luồng, không phải cluster nhiều máy.
+- `inferSchema` chỉ dùng khi khảo sát; Lab 2 sẽ khai báo schema tường minh.
+
+### Đóng góp
+- Mã có sẵn từ gói starter: `common.py`, `lab1_smoke.py`, `generate_data.py`.
+- Mã chạy thêm theo đề: `scripts/lab1_explore.py`.
+- Tự thực hiện: [ĐIỀN phần bạn tự làm, ví dụ cài môi trường, chạy lệnh, sửa 3 dòng để đổi sang 10 nhóm, ghi nhật ký lỗi].
+- AI (Claude) hỗ trợ: hướng dẫn cài đặt, gợi ý lệnh, soạn bản nháp báo cáo.
+
+---
+
 ## Môi trường chuẩn
 - Windows 10/11 x64 (PowerShell) hoặc Ubuntu 22.04/24.04.
 - Python 3.11 x64, OpenJDK/Temurin 17, RAM >= 8 GB (khuyến nghị 16 GB), trống >= 6 GB.
